@@ -24,7 +24,7 @@ header{padding:28px 4px 17px;text-align:center}.eyebrow{font:10px Georgia,serif;
 .sectionline{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 11px}.sectionline h2{font:17px Georgia,serif;margin:0;color:var(--brown)}.sectionline span{font-size:11px;color:#a58b6d}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.item{background:var(--white);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);min-width:0}.photo{height:132px;background:linear-gradient(135deg,#f0e2ca,#e7d3b4);display:grid;place-items:center;color:#b2916c;font:12px Georgia,serif;position:relative;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.photo .placeholder{font-size:34px;opacity:.7}.itembody{padding:10px 11px 12px}.category{font-size:10px;color:#a58b6d;letter-spacing:.7px}.item h3{font-size:14px;margin:4px 0 7px;line-height:1.35;overflow-wrap:anywhere}.price{font:14px Georgia,serif;color:var(--brown)}.itemfoot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:5px}.tiny{border:1px solid var(--line);background:#fffaf2;border-radius:20px;padding:5px 8px;color:#8e7358;font-size:10px}.empty{grid-column:1/-1;text-align:center;padding:38px 15px;color:#a58b6d;background:#fffaf3;border:1px dashed #ddcbb2;border-radius:17px}.empty b{display:block;font:19px Georgia,serif;color:var(--brown);margin-bottom:7px}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:10px 24px calc(10px + env(safe-area-inset-bottom));background:#fbf7efed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:5}.navbtn{border:0;background:none;color:#a58b6d;font-size:11px;display:grid;gap:4px;justify-items:center}.navbtn span{font-size:20px}.navbtn.active{color:var(--brown);font-weight:700}
-dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,450px);max-height:88svh;background:var(--cream);color:var(--ink);box-shadow:0 20px 60px #3b291c35}dialog::backdrop{background:#38291f66;backdrop-filter:blur(3px)}.modalhead{padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.modalhead h2{font:20px Georgia,serif;margin:0;color:var(--brown)}.close{border:0;background:none;font-size:23px;color:#9a8068}.form{padding:16px 20px 20px;display:grid;gap:11px;overflow:auto}.field label{display:block;font-size:11px;color:#967b60;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fffdf8;padding:11px;color:var(--ink);outline:none}.field textarea{min-height:65px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.save{border:0;background:var(--brown);color:#fff8ed;border-radius:12px;padding:13px;font-weight:700;margin-top:3px}.hint{font-size:10px;color:#a58b6d;line-height:1.5}.linkrow{display:flex;gap:7px}.linkrow input{flex:1;min-width:0}.linkrow button{border:1px solid var(--line);border-radius:10px;background:#f0e3ce;color:var(--brown);padding:0 10px;font-size:11px}
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,450px);max-height:88svh;background:var(--cream);color:var(--ink);box-shadow:0 20px 60px #3b291c35}dialog::backdrop{background:#38291f66;backdrop-filter:blur(3px)}.modalhead{padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.modalhead h2{font:20px Georgia,serif;margin:0;color:var(--brown)}.close{border:0;background:none;font-size:23px;color:#9a8068}.form{padding:16px 20px 20px;display:grid;gap:11px;overflow:auto}.field label{display:block;font-size:11px;color:#967b60;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fffdf8;padding:11px;color:var(--ink);outline:none}.field textarea{min-height:65px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.save{border:0;background:var(--brown);color:#fff8ed;border-radius:12px;padding:13px;font-weight:700;margin-top:3px}.delete{border:1px solid #d9b8aa;background:#fff7f3;color:#a45d4d;border-radius:12px;padding:12px;font-weight:600}.hint{font-size:10px;color:#a58b6d;line-height:1.5}.linkrow{display:flex;gap:7px}.linkrow input{flex:1;min-width:0}.linkrow button{border:1px solid var(--line);border-radius:10px;background:#f0e3ce;color:var(--brown);padding:0 10px;font-size:11px}
 @media(min-width:480px){.photo{height:155px}}
 </style>
 </head>
@@ -51,6 +51,7 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,
 <div class="field"><label>メモ</label><textarea id="memo" placeholder="色、サイズ、気になるところなど"></textarea></div>
 <div class="hint">※この試作版では、登録した内容はこのブラウザ内に保存されるよ。</div>
 <button class="save" type="submit">保存する</button>
+<button class="delete" id="deleteBtn" type="button" hidden>このアイテムを削除</button>
 </form></dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -71,7 +72,7 @@ function render(){
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function yen(n){return '¥'+Number(n).toLocaleString('ja-JP')}
 function openEditor(x){
- $('itemForm').reset();$('editId').value=x?.id||'';$('modalTitle').textContent=x?'Edit item':'Add a little thing';
+ $('itemForm').reset();$('editId').value=x?.id||'';$('modalTitle').textContent=x?'Edit item':'Add a little thing';$('deleteBtn').hidden=!x;
  if(x){for(const k of ['name','photo','category','status','price','date','url','memo'])$(k).value=x[k]??''}
  else $('status').value=tab;
  $('editor').showModal();
@@ -80,6 +81,7 @@ function setTab(t){tab=t;category='すべて';render()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 $('navAdd').onclick=$('addBtn').onclick=()=>openEditor();
 $('closeModal').onclick=()=>$('editor').close();
+$('deleteBtn').onclick=()=>{const id=$('editId').value;if(!id)return;const x=data.find(v=>v.id===id);if(!confirm(`「${x?.name||'このアイテム'}」を削除する？`))return;data=data.filter(v=>v.id!==id);$('editor').close();persist()};
 $('search').oninput=render;
 $('filters').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){category=b.dataset.cat;render()}};
 $('items').onclick=e=>{
@@ -94,6 +96,20 @@ $('itemForm').onsubmit=e=>{
  $('editor').close();persist();
 };
 render();
+// 共有シートから渡された商品URLを受け取り、登録フォームを開く
+const shared = new URLSearchParams(location.search).get('share');
+if (shared) {
+  try {
+    const sharedUrl = new URL(shared);
+    if (sharedUrl.protocol === 'http:' || sharedUrl.protocol === 'https:') {
+      openEditor();
+      $('url').value = sharedUrl.href;
+      $('memo').value = '共有メニューから追加';
+      $('name').focus();
+    }
+  } catch (_) {}
+  history.replaceState({}, '', location.pathname);
+}
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body></html>
