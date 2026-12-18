@@ -81,7 +81,26 @@ function showSignedIn(user){currentUser=user;$('authPanel').hidden=true;$('appCo
 function showSignedOut(){currentUser=null;data=[];$('authPanel').hidden=false;$('appContent').hidden=true;$('appNav').hidden=true;render();}
 function toDb(x){return {name:x.name,photo_url:x.photo||null,category:x.category||'その他',status:x.status==='owned'?'owned':'wishlist',price:x.price===''||x.price==null?null:Number(x.price),purchase_date:x.date||null,product_url:x.url||null,memo:x.memo||null};}
 function fromDb(x){return {id:x.id,name:x.name,photo:x.photo_url||'',category:x.category||'その他',status:x.status==='owned'?'owned':'wish',price:x.price==null?'':String(x.price),date:x.purchase_date||'',url:x.product_url||'',memo:x.memo||''};}
-async function loadCloud(){if(!currentUser)return;const {data:rows,error}=await supabaseClient.from('items').select('*').order('created_at',{ascending:false});if(error)throw error;data=(rows||[]).map(fromDb);render();localStorage.setItem('applePieItems',JSON.stringify(data));}
+async function loadCloud(){
+  if(!currentUser)return;
+
+  const {data:rows,error}=await supabaseClient
+    .from('items')
+    .select('*')
+    .eq('user_id',currentUser.id)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    alert('読み込みエラー: '+error.message);
+    throw error;
+  }
+
+  data=(rows||[]).map(fromDb);
+  render();
+  localStorage.setItem('applePieItems',JSON.stringify(data));
+
+  console.log('読み込み件数:',data.length);
+}
 async function maybeImportLocal(){const marker='applePieMigrated_'+currentUser.id;if(localStorage.getItem(marker))return;const backup=localBackup();if(!backup.length){localStorage.setItem(marker,'1');return;}const {count,error}=await supabaseClient.from('items').select('id',{count:'exact',head:true});if(error)throw error;const message=count===0?`この端末に保存されている${backup.length}件のアイテムを、今のアカウントに取り込む？
 元の端末内データは消さずに残すよ。`:`クラウドには既に${count}件あるよ。この端末の${backup.length}件も追加する？
 同じアイテムが重複する可能性があるよ。`;if(confirm(message)){const rows=backup.map(toDb);const {error:insertError}=await supabaseClient.from('items').insert(rows);if(insertError)throw insertError;alert('アイテムをクラウドに取り込んだよ');}localStorage.setItem(marker,'1');}
