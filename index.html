@@ -63,7 +63,7 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,
 <div class="two"><div class="field"><label>値段（円）</label><input id="price" type="number" min="0" placeholder="例：2500"></div><div class="field"><label>購入日</label><input id="date" type="date"></div></div>
 <div class="field"><label>購入先・商品ページURL</label><input id="url" type="url" placeholder="https://..."></div>
 <div class="field"><label>メモ</label><textarea id="memo" placeholder="色、サイズ、気になるところなど"></textarea></div>
-<div class="hint">ログイン中のアカウントに保存されるよ。端末を変えても同じアカウントで使える。</div>
+<div class="hint" id="productInfoStatus" aria-live="polite">商品リンクを共有すると、商品名・画像・価格を自動取得できる場合があるよ。取得できない項目は手入力してね。</div>
 <button class="save" type="submit">保存する</button>
 <button class="delete" id="deleteBtn" type="button" hidden>このアイテムを削除</button>
 </form></dialog>
@@ -85,7 +85,21 @@ async function loadCloud(){if(!currentUser)return;const {data:rows,error}=await 
 async function maybeImportLocal(){const marker='applePieMigrated_'+currentUser.id;if(localStorage.getItem(marker))return;const backup=localBackup();if(!backup.length){localStorage.setItem(marker,'1');return;}const {count,error}=await supabaseClient.from('items').select('id',{count:'exact',head:true});if(error)throw error;const message=count===0?`この端末に保存されている${backup.length}件のアイテムを、今のアカウントに取り込む？
 元の端末内データは消さずに残すよ。`:`クラウドには既に${count}件あるよ。この端末の${backup.length}件も追加する？
 同じアイテムが重複する可能性があるよ。`;if(confirm(message)){const rows=backup.map(toDb);const {error:insertError}=await supabaseClient.from('items').insert(rows);if(insertError)throw insertError;alert('アイテムをクラウドに取り込んだよ');}localStorage.setItem(marker,'1');}
-function consumeSharedUrl(){if(!pendingSharedUrl||!currentUser)return;const url=pendingSharedUrl;pendingSharedUrl=null;if(!$('editor').open){openEditor();$('url').value=url;$('memo').value='共有メニューから追加';try{$('name').value=new URL(url).hostname.replace(/^www\./,'');}catch(_){$('name').value='共有した商品';}$('name').focus();}}
+async function fetchProductPreview(url){
+ const status=$('productInfoStatus');if(status)status.textContent='商品情報を読み込み中…';
+ try{
+  const {data:preview,error}=await supabaseClient.functions.invoke('product-preview',{body:{url}});
+  if(error)throw error;
+  if(!preview||preview.error)throw new Error(preview?.error||'商品情報を取得できなかったよ');
+  const currentName=$('name').value.trim();let host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(_){}
+  if(preview.name&&(!currentName||currentName===host))$('name').value=preview.name;
+  if(preview.image&&!$('photo').value.trim())$('photo').value=preview.image;
+  if(preview.price!==null&&preview.price!==undefined&&!$('price').value.trim())$('price').value=String(preview.price);
+  const found=[preview.name?'商品名':'',preview.image?'画像':'',preview.price!==null&&preview.price!==undefined?'価格':''].filter(Boolean);
+  if(status)status.textContent=found.length?'自動取得できた項目：'+found.join('・')+'。内容を確認して保存してね。':'商品情報を読み取れなかったよ。手入力してね。';
+ }catch(e){if(status)status.textContent='自動取得できなかったよ。商品名・画像・価格は手入力できるよ。';console.info('Product preview:',e.message)}
+}
+function consumeSharedUrl(){if(!pendingSharedUrl||!currentUser)return;const url=pendingSharedUrl;pendingSharedUrl=null;if(!$('editor').open){openEditor();$('url').value=url;$('memo').value='共有メニューから追加';try{$('name').value=new URL(url).hostname.replace(/^www\./,'');}catch(_){$('name').value='共有した商品';}$('name').focus();fetchProductPreview(url);}}
 async function finishLogin(session){if(!session?.user)return;showSignedIn(session.user);try{await maybeImportLocal();await loadCloud();consumeSharedUrl();}catch(e){setAuthMessage('データの読み込みに失敗したよ: '+e.message)}}
 async function signIn(){if(busy)return;busy=true;setAuthMessage('ログイン中…');try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)throw error;await finishLogin(data.session);setAuthMessage('ログインできたよ');}catch(e){setAuthMessage(e.message);}finally{busy=false;}}
 async function signUp(){if(busy)return;busy=true;setAuthMessage('登録中…');try{const {data,error}=await supabaseClient.auth.signUp({email:$('authEmail').value.trim(),password:$('authPassword').value,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){await finishLogin(data.session);setAuthMessage('アカウントを作成したよ');}else{setAuthMessage('確認メールを送ったよ。メール内のリンクを開いてから、ログインしてね。');}}catch(e){setAuthMessage(e.message);}finally{busy=false;}}
