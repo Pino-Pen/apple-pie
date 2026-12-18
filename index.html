@@ -22,7 +22,7 @@ header{padding:28px 4px 17px;text-align:center}.eyebrow{font:10px Georgia,serif;
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;background:#eee2cf;border-radius:15px;margin-bottom:13px}.tab{border:0;background:transparent;color:#94795e;padding:11px;border-radius:11px;font-weight:600}.tab.active{background:#fffaf1;color:var(--brown);box-shadow:0 2px 8px #76543c12}
 .filters{display:flex;gap:7px;overflow:auto;padding:1px 0 12px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:#fffaf3;color:#94795e;border-radius:30px;padding:7px 12px;font-size:12px}.chip.active{background:#e9d8bd;color:var(--brown);border-color:#ddc7a7}
 .sectionline{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 11px}.sectionline h2{font:17px Georgia,serif;margin:0;color:var(--brown)}.sectionline span{font-size:11px;color:#a58b6d}
-.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.item{background:var(--white);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);min-width:0}.photo{height:132px;background:linear-gradient(135deg,#f0e2ca,#e7d3b4);display:grid;place-items:center;color:#b2916c;font:12px Georgia,serif;position:relative;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.photo .placeholder{font-size:34px;opacity:.7}.itembody{padding:10px 11px 12px}.category{font-size:10px;color:#a58b6d;letter-spacing:.7px}.item h3{font-size:14px;margin:4px 0 7px;line-height:1.35;overflow-wrap:anywhere}.price{font:14px Georgia,serif;color:var(--brown)}.itemfoot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:5px}.tiny{border:1px solid var(--line);background:#fffaf2;border-radius:20px;padding:5px 8px;color:#8e7358;font-size:10px}.empty{grid-column:1/-1;text-align:center;padding:38px 15px;color:#a58b6d;background:#fffaf3;border:1px dashed #ddcbb2;border-radius:17px}.empty b{display:block;font:19px Georgia,serif;color:var(--brown);margin-bottom:7px}
+.refresh{border:1px solid var(--line);border-radius:13px;background:#fffaf2;color:var(--brown);padding:0 12px;font-size:13px}.refresh:disabled{opacity:.55}.category-row{display:flex;gap:7px;align-items:center}.category-row select{flex:1;min-width:0}.category-add{border:1px solid var(--line);border-radius:11px;background:#f0e3ce;color:var(--brown);width:42px;height:42px;font-size:22px}.taglist,.tagfilters{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.tagfilters{overflow:auto;flex-wrap:nowrap;padding:0 0 10px}.tagchip{border:1px solid #e4d2b7;background:#fbf3e6;color:#927354;border-radius:20px;padding:4px 8px;font-size:10px;white-space:nowrap}.detail-photo{width:100%;max-height:250px;object-fit:contain;background:#f0e2ca;border-radius:14px}.detail-body{padding:16px 20px 20px;display:grid;gap:11px;overflow:auto}.detail-title{font-size:19px;margin:0;color:var(--brown);overflow-wrap:anywhere}.detail-row{border-bottom:1px solid var(--line);padding:7px 0}.detail-label{font-size:10px;color:#a58b6d;margin-bottom:4px}.detail-value{font-size:14px;overflow-wrap:anywhere}.detail-link{display:block;text-align:center;padding:13px;border-radius:12px;background:var(--brown);color:#fff8ed;text-decoration:none;font-weight:600}.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.item{background:var(--white);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);min-width:0}.photo{height:132px;background:linear-gradient(135deg,#f0e2ca,#e7d3b4);display:grid;place-items:center;color:#b2916c;font:12px Georgia,serif;position:relative;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.photo .placeholder{font-size:34px;opacity:.7}.itembody{padding:10px 11px 12px}.category{font-size:10px;color:#a58b6d;letter-spacing:.7px}.item h3{font-size:14px;margin:4px 0 7px;line-height:1.35;overflow-wrap:anywhere}.price{font:14px Georgia,serif;color:var(--brown)}.itemfoot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:5px}.tiny{border:1px solid var(--line);background:#fffaf2;border-radius:20px;padding:5px 8px;color:#8e7358;font-size:10px}.empty{grid-column:1/-1;text-align:center;padding:38px 15px;color:#a58b6d;background:#fffaf3;border:1px dashed #ddcbb2;border-radius:17px}.empty b{display:block;font:19px Georgia,serif;color:var(--brown);margin-bottom:7px}
 nav[hidden]{display:none!important}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:10px 24px calc(10px + env(safe-area-inset-bottom));background:#fbf7efed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:5}.navbtn{border:0;background:none;color:#a58b6d;font-size:11px;display:grid;gap:4px;justify-items:center}.navbtn span{font-size:20px}.navbtn.active{color:var(--brown);font-weight:700}
 dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,450px);max-height:88svh;background:var(--cream);color:var(--ink);box-shadow:0 20px 60px #3b291c35}dialog::backdrop{background:#38291f66;backdrop-filter:blur(3px)}.modalhead{padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.modalhead h2{font:20px Georgia,serif;margin:0;color:var(--brown)}.close{border:0;background:none;font-size:23px;color:#9a8068}.form{padding:16px 20px 20px;display:grid;gap:11px;overflow:auto}.field label{display:block;font-size:11px;color:#967b60;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fffdf8;padding:11px;color:var(--ink);outline:none}.field textarea{min-height:65px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.save{border:0;background:var(--brown);color:#fff8ed;border-radius:12px;padding:13px;font-weight:700;margin-top:3px}.delete{border:1px solid #d9b8aa;background:#fff7f3;color:#a45d4d;border-radius:12px;padding:12px;font-weight:600}.hint{font-size:10px;color:#a58b6d;line-height:1.5}.linkrow{display:flex;gap:7px}.linkrow input{flex:1;min-width:0}.linkrow button{border:1px solid var(--line);border-radius:10px;background:#f0e3ce;color:var(--brown);padding:0 10px;font-size:11px}
 @media(min-width:480px){.photo{height:155px}}
@@ -46,9 +46,9 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,
 <div class="account-bar"><span id="accountEmail"></span><button id="signOutBtn" type="button">ログアウト</button></div>
 <div id="syncStatus" class="hint" role="status" style="text-align:center;margin:-5px 0 12px">Supabaseに接続中…</div>
 <div class="summary"><div class="sum"><small>WISH LIST</small><strong id="wishCount">0</strong></div><div class="sum"><small>MY COLLECTION</small><strong id="ownedCount">0</strong></div></div>
-<div class="toolbar"><input id="search" class="search" placeholder="⌕  アイテムを検索"><button class="add" id="addBtn">＋ 追加</button></div>
+<div class="toolbar"><input id="search" class="search" placeholder="⌕  アイテムを検索"><button class="refresh" id="refreshBtn" type="button">↻</button><button class="add" id="addBtn">＋ 追加</button></div>
 <div class="tabs"><button class="tab active" data-tab="wish">♡ 欲しいもの</button><button class="tab" data-tab="owned">✿ 持っているもの</button></div>
-<div class="filters" id="filters"></div>
+<div class="filters" id="filters"></div><div class="tagfilters" id="tagFilters"></div>
 <div class="sectionline"><h2 id="listTitle">Wish list</h2><span id="itemCount">0 items</span></div>
 <div class="items" id="items"></div>
 </div>
@@ -60,14 +60,15 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,
 <input type="hidden" id="editId">
 <div class="field"><label>アイテム名 *</label><input id="name" required placeholder="例：お気に入りのマグカップ"></div>
 <div class="field"><label>写真URL（あとから追加もできるよ）</label><input id="photo" type="url" placeholder="https://..."></div>
-<div class="two"><div class="field"><label>カテゴリ</label><select id="category"><option>雑貨</option><option>服</option><option>コスメ</option><option>本</option><option>ゲーム</option><option>グッズ</option><option>家電</option><option>その他</option></select></div><div class="field"><label>ステータス</label><select id="status"><option value="wish">欲しいもの</option><option value="owned">持っているもの</option></select></div></div>
+<div class="two"><div class="field"><label>カテゴリ</label><div class="category-row"><select id="category"></select><button class="category-add" id="addCategoryBtn" type="button">＋</button></div></div><div class="field"><label>ステータス</label><select id="status"><option value="wish">欲しいもの</option><option value="owned">持っているもの</option></select></div></div>
 <div class="two"><div class="field"><label>値段（円）</label><input id="price" type="number" min="0" placeholder="例：2500"></div><div class="field"><label>購入日</label><input id="date" type="date"></div></div>
 <div class="field"><label>購入先・商品ページURL</label><input id="url" type="url" placeholder="https://..."></div>
-<div class="field"><label>メモ</label><textarea id="memo" placeholder="色、サイズ、気になるところなど"></textarea></div>
+<div class="field"><label>ハッシュタグ（スペースまたはカンマ区切り）</label><input id="tags" placeholder="例：推し活, 購入予定, 限定品"></div><div class="field"><label>メモ</label><textarea id="memo" placeholder="色、サイズ、気になるところなど"></textarea></div>
 <div class="hint" id="productInfoStatus" aria-live="polite">商品リンクを共有すると、商品名・画像・価格を自動取得できる場合があるよ。取得できない項目は手入力してね。</div>
 <button class="save" type="submit">保存する</button>
 <button class="delete" id="deleteBtn" type="button" hidden>このアイテムを削除</button>
 </form></dialog>
+<dialog id="detailDialog"><div class="modalhead"><h2>Item details</h2><button class="close" id="closeDetail">×</button></div><div class="detail-body" id="detailBody"></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // Apple Pie: Supabaseを唯一の保存先として使う
@@ -80,13 +81,45 @@ const $ = id => document.getElementById(id);
 let data = [];
 let tab = 'wish';
 let category = 'すべて';
+let activeTag = '';
+let categories = ['雑貨','服','コスメ','本','ゲーム','グッズ','家電','その他'];
 let currentUser = null;
 let busy = false;
 let pendingSharedUrl = null;
 let activeUserId = null;
 let loadingUserId = null;
-const cats = ['すべて','雑貨','服','コスメ','本','ゲーム','グッズ','家電','その他'];
+const defaultCats = ['雑貨','服','コスメ','本','ゲーム','グッズ','家電','その他'];
 
+async function loadCategories() {
+  if (!currentUser) return;
+  const { data: rows, error } = await supabaseClient.from('user_categories').select('name').eq('user_id', currentUser.id).order('name');
+  if (error) throw error;
+  categories = [...new Set([...defaultCats, ...(rows || []).map(row => row.name)])];
+  updateCategoryOptions();
+}
+function updateCategoryOptions(selected) {
+  const select = $('category');
+  if (!select) return;
+  const value = selected || select.value || '雑貨';
+  select.innerHTML = categories.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
+  select.value = categories.includes(value) ? value : 'その他';
+}
+async function addCategory() {
+  if (!currentUser) return;
+  const name = prompt('追加するカテゴリー名を入力してね');
+  if (!name || !name.trim()) return;
+  const clean = name.trim().slice(0, 30);
+  if (categories.includes(clean)) { updateCategoryOptions(clean); return; }
+  try {
+    const { error } = await supabaseClient.from('user_categories').insert({ user_id: currentUser.id, name: clean });
+    if (error) throw error;
+    await loadCategories();
+    updateCategoryOptions(clean);
+  } catch (error) { alert('カテゴリーを追加できなかったよ: ' + error.message); }
+}
+function parseTags(value) {
+  return [...new Set(String(value || '').split(/[、,，\s]+/).map(tag => tag.trim().replace(/^#+/, '')).filter(Boolean).map(tag => tag.slice(0, 24)))].slice(0, 20);
+}
 function setAuthMessage(message) { $('authStatus').textContent = message || ''; }
 function setSyncMessage(message) {
   const el = $('syncStatus');
@@ -116,6 +149,7 @@ function toDb(item) {
     name: item.name,
     photo_url: item.photo || null,
     category: item.category || 'その他',
+    tags: item.tags || [],
     status: item.status === 'owned' ? 'owned' : 'wishlist',
     price: item.price === '' || item.price == null ? null : Number(item.price),
     purchase_date: item.date || null,
@@ -129,6 +163,7 @@ function fromDb(row) {
     name: row.name || '',
     photo: row.photo_url || '',
     category: row.category || 'その他',
+    tags: Array.isArray(row.tags) ? row.tags : [],
     status: row.status === 'owned' ? 'owned' : 'wish',
     price: row.price == null ? '' : String(row.price),
     date: row.purchase_date || '',
@@ -142,7 +177,7 @@ async function loadCloud() {
   setSyncMessage('Supabaseから読み込み中…');
   const { data: rows, error } = await supabaseClient
     .from('items')
-    .select('id,user_id,name,photo_url,category,status,price,purchase_date,product_url,memo,created_at,updated_at')
+    .select('id,user_id,name,photo_url,category,tags,status,price,purchase_date,product_url,memo,created_at,updated_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
   if (error) {
@@ -151,6 +186,7 @@ async function loadCloud() {
   }
   if (!currentUser || currentUser.id !== userId) return;
   data = (rows || []).map(fromDb);
+  await loadCategories();
   render();
   setSyncMessage(`Supabaseと同期済み · ${data.length}件`);
   console.log('[apple pie] Supabase rows:', rows?.length ?? 0, 'user:', userId);
@@ -205,11 +241,14 @@ function openEditor(item) {
   $('editId').value = item?.id || '';
   $('modalTitle').textContent = item ? 'Edit item' : 'Add a little thing';
   $('deleteBtn').hidden = !item;
+  updateCategoryOptions(item?.category || '雑貨');
   if (item) {
     for (const key of ['name','photo','category','status','price','date','url','memo']) $(key).value = item[key] ?? '';
+    $('tags').value = (item.tags || []).map(tag => '#' + tag).join(' ');
   } else {
     $('status').value = tab;
     $('category').value = '雑貨';
+    $('tags').value = '';
   }
   $('productInfoStatus').textContent = '商品リンクを共有すると、商品名・画像・価格を自動取得できる場合があるよ。';
   $('editor').showModal();
@@ -288,23 +327,37 @@ function render() {
   $('ownedCount').textContent = data.filter(item => item.status === 'owned').length;
   document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
   $('listTitle').textContent = tab === 'wish' ? 'Wish list' : 'My collection';
-  $('filters').innerHTML = cats.map(cat => `<button class="chip ${category === cat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('');
+  const filterCats = ['すべて', ...categories];
+  $('filters').innerHTML = filterCats.map(cat => `<button class="chip ${category === cat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('');
+  const allTags = [...new Set(data.filter(item => item.status === tab).flatMap(item => item.tags || []))].sort();
+  $('tagFilters').innerHTML = allTags.map(tag => `<button class="tagchip ${activeTag === tag ? 'active' : ''}" data-tag="${esc(tag)}">#${esc(tag)}</button>`).join('') + (activeTag ? `<button class="tagchip" data-tag="">解除 ×</button>` : '');
   const query = $('search').value.trim().toLowerCase();
-  const shown = data.filter(item => item.status === tab && (category === 'すべて' || item.category === category) && (`${item.name} ${item.memo} ${item.category}`).toLowerCase().includes(query));
+  const shown = data.filter(item => item.status === tab && (category === 'すべて' || item.category === category) && (!activeTag || (item.tags || []).includes(activeTag)) && (`${item.name} ${item.memo} ${item.category} ${(item.tags || []).join(' ')}`).toLowerCase().includes(query));
   $('itemCount').textContent = `${shown.length} items`;
   $('items').innerHTML = shown.length ? shown.map(item => `
-    <article class="item">
+    <article class="item" data-detail="${esc(item.id)}" role="button" tabindex="0" aria-label="${esc(item.name)}の詳細を開く">
       <div class="photo">${item.photo ? `<img src="${esc(item.photo)}" alt="" loading="lazy" onerror="this.remove()">` : '<span class="placeholder">✿</span>'}</div>
-      <div class="itembody"><div class="category">${esc(item.category || 'その他')}</div>
-      <h3>${esc(item.name)}</h3><div class="price">${item.price !== '' ? yen(item.price) : '価格未登録'}</div>
+      <div class="itembody"><div class="category">${esc(item.category || 'その他')}</div><h3>${esc(item.name)}</h3>
+      <div class="price">${item.price !== '' ? yen(item.price) : '価格未登録'}</div>
+      ${(item.tags || []).length ? `<div class="taglist">${item.tags.map(tag => `<span class="tagchip">#${esc(tag)}</span>`).join('')}</div>` : ''}
       <div class="itemfoot"><button class="tiny" data-edit="${esc(item.id)}">編集</button><button class="tiny" data-toggle="${esc(item.id)}">${tab === 'wish' ? '✓ 所有済み' : '♡ 欲しい'}</button></div></div>
     </article>`).join('') : '<div class="empty"><b>まだ何もないみたい。</b>気になるものを、ひとつ登録してみる？</div>';
+}
+function openDetail(item) {
+  if (!item) return;
+  const image = item.photo ? `<img class="detail-photo" src="${esc(item.photo)}" alt="" onerror="this.style.display='none'">` : '';
+  const fields = [['カテゴリー',item.category || 'その他'],['ステータス',item.status === 'owned' ? '持っているもの' : '欲しいもの'],['価格',item.price !== '' ? yen(item.price) : '未登録'],['購入日',item.date || '未登録'],['メモ',item.memo || 'なし']];
+  $('detailBody').innerHTML = `${image}<h3 class="detail-title">${esc(item.name)}</h3>${fields.map(([label,value]) => `<div class="detail-row"><div class="detail-label">${label}</div><div class="detail-value">${esc(value)}</div></div>`).join('')}${(item.tags || []).length ? `<div><div class="detail-label">ハッシュタグ</div><div class="taglist">${item.tags.map(tag => `<button class="tagchip" data-detail-tag="${esc(tag)}">#${esc(tag)}</button>`).join('')}</div></div>` : ''}${item.url ? `<a class="detail-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">商品ページを開く ↗</a>` : '<div class="hint">商品リンクは登録されていないよ。</div>'}<div class="two"><button class="save" type="button" id="detailEdit">編集する</button><button class="delete" type="button" id="detailClose">閉じる</button></div>`;
+  $('detailEdit').addEventListener('click', () => { $('detailDialog').close(); openEditor(item); });
+  $('detailClose').addEventListener('click', () => $('detailDialog').close());
+  $('detailBody').querySelectorAll('[data-detail-tag]').forEach(button => button.addEventListener('click', () => { activeTag = button.dataset.detailTag; $('detailDialog').close(); render(); }));
+  $('detailDialog').showModal();
 }
 function esc(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 function yen(value) { return '¥' + Number(value).toLocaleString('ja-JP'); }
-function setTab(nextTab) { tab = nextTab; category = 'すべて'; render(); }
+function setTab(nextTab) { tab = nextTab; category = 'すべて'; activeTag = ''; render(); }
 
 async function saveItem(event) {
   event.preventDefault();
@@ -312,7 +365,7 @@ async function saveItem(event) {
   const id = $('editId').value;
   const item = {
     id: id || '', name: $('name').value.trim(), photo: $('photo').value.trim(),
-    category: $('category').value, status: $('status').value,
+    category: $('category').value, tags: parseTags($('tags').value), status: $('status').value,
     price: $('price').value, date: $('date').value, url: $('url').value.trim(), memo: $('memo').value.trim()
   };
   if (!item.name) return;
@@ -379,6 +432,14 @@ $('signOutBtn').addEventListener('click', async () => {
   setAuthMessage('ログアウトしたよ');
 });
 $('navAdd').addEventListener('click', () => openEditor());
+$('addCategoryBtn').addEventListener('click', addCategory);
+$('refreshBtn').addEventListener('click', async () => {
+  const button = $('refreshBtn'); if (!currentUser || button.disabled) return;
+  button.disabled = true; button.textContent = '…';
+  try { await loadCloud(); } catch (error) { alert('再読み込みできなかったよ: ' + error.message); }
+  finally { button.disabled = false; button.textContent = '↻'; }
+});
+$('closeDetail').addEventListener('click', () => $('detailDialog').close());
 $('addBtn').addEventListener('click', () => openEditor());
 $('closeModal').addEventListener('click', () => $('editor').close());
 $('deleteBtn').addEventListener('click', deleteItem);
@@ -388,12 +449,19 @@ $('filters').addEventListener('click', event => {
   const button = event.target.closest('[data-cat]');
   if (button) { category = button.dataset.cat; render(); }
 });
+$('tagFilters').addEventListener('click', event => { const button = event.target.closest('[data-tag]'); if (button) { activeTag = button.dataset.tag; render(); } });
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => setTab(button.dataset.tab)));
 $('items').addEventListener('click', event => {
   const editButton = event.target.closest('[data-edit]');
   const toggleButton = event.target.closest('[data-toggle]');
-  if (editButton) openEditor(data.find(item => item.id === editButton.dataset.edit));
-  if (toggleButton) toggleOwned(toggleButton.dataset.toggle);
+  const card = event.target.closest('[data-detail]');
+  if (editButton) { event.stopPropagation(); openEditor(data.find(item => item.id === editButton.dataset.edit)); return; }
+  if (toggleButton) { event.stopPropagation(); toggleOwned(toggleButton.dataset.toggle); return; }
+  if (card) openDetail(data.find(item => item.id === card.dataset.detail));
+});
+$('items').addEventListener('keydown', event => {
+  const card = event.target.closest('[data-detail]');
+  if (card && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openDetail(data.find(item => item.id === card.dataset.detail)); }
 });
 
 // 認証イベントは一元管理。Safariとホーム画面版は同じクラウドデータを読み込む。
