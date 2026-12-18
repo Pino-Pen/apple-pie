@@ -44,6 +44,7 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,
 </section>
 <div class="app-content" id="appContent" hidden>
 <div class="account-bar"><span id="accountEmail"></span><button id="signOutBtn" type="button">ログアウト</button></div>
+<div id="syncStatus" class="hint" role="status" style="text-align:center;margin:-5px 0 12px">Supabaseに接続中…</div>
 <div class="summary"><div class="sum"><small>WISH LIST</small><strong id="wishCount">0</strong></div><div class="sum"><small>MY COLLECTION</small><strong id="ownedCount">0</strong></div></div>
 <div class="toolbar"><input id="search" class="search" placeholder="⌕  アイテムを検索"><button class="add" id="addBtn">＋ 追加</button></div>
 <div class="tabs"><button class="tab active" data-tab="wish">♡ 欲しいもの</button><button class="tab" data-tab="owned">✿ 持っているもの</button></div>
@@ -69,90 +70,358 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(92vw,
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL='https://kzdpjxoyirkjbdhrhfrj.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4U7E1wcnoo8GP6TgKn0ARw_2RegRG3n';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=id=>document.getElementById(id);
-let data=[], tab='wish', category='すべて', currentUser=null, busy=false, pendingSharedUrl=null;
-const cats=['すべて','雑貨','服','コスメ','本','ゲーム','グッズ','家電','その他'];
-const localBackup=()=>JSON.parse(localStorage.getItem('applePieItems')||'[]');
-function setAuthMessage(message){$('authStatus').textContent=message}
-function showSignedIn(user){currentUser=user;$('authPanel').hidden=true;$('appContent').hidden=false;$('appNav').hidden=false;$('accountEmail').textContent=user.email||'ログイン中';}
-function showSignedOut(){currentUser=null;data=[];$('authPanel').hidden=false;$('appContent').hidden=true;$('appNav').hidden=true;render();}
-function toDb(x){return {name:x.name,photo_url:x.photo||null,category:x.category||'その他',status:x.status==='owned'?'owned':'wishlist',price:x.price===''||x.price==null?null:Number(x.price),purchase_date:x.date||null,product_url:x.url||null,memo:x.memo||null};}
-function fromDb(x){return {id:x.id,name:x.name,photo:x.photo_url||'',category:x.category||'その他',status:x.status==='owned'?'owned':'wish',price:x.price==null?'':String(x.price),date:x.purchase_date||'',url:x.product_url||'',memo:x.memo||''};}
-async function loadCloud(){
-  if(!currentUser)return;
+// Apple Pie: Supabaseを唯一の保存先として使う
+const SUPABASE_URL = 'https://kzdpjxoyirkjbdhrhfrj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4U7E1wcnoo8GP6TgKn0ARw_2RegRG3n';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const $ = id => document.getElementById(id);
+let data = [];
+let tab = 'wish';
+let category = 'すべて';
+let currentUser = null;
+let busy = false;
+let pendingSharedUrl = null;
+let activeUserId = null;
+let loadingUserId = null;
+const cats = ['すべて','雑貨','服','コスメ','本','ゲーム','グッズ','家電','その他'];
 
-  const {data:rows,error}=await supabaseClient
+function setAuthMessage(message) { $('authStatus').textContent = message || ''; }
+function setSyncMessage(message) {
+  const el = $('syncStatus');
+  if (el) el.textContent = message || '';
+}
+function showSignedIn(user) {
+  currentUser = user;
+  $('authPanel').hidden = true;
+  $('appContent').hidden = false;
+  $('appNav').hidden = false;
+  $('accountEmail').textContent = user.email || 'ログイン中';
+}
+function showSignedOut() {
+  currentUser = null;
+  activeUserId = null;
+  loadingUserId = null;
+  data = [];
+  $('authPanel').hidden = false;
+  $('appContent').hidden = true;
+  $('appNav').hidden = true;
+  setSyncMessage('');
+  render();
+}
+function toDb(item) {
+  return {
+    user_id: currentUser.id,
+    name: item.name,
+    photo_url: item.photo || null,
+    category: item.category || 'その他',
+    status: item.status === 'owned' ? 'owned' : 'wishlist',
+    price: item.price === '' || item.price == null ? null : Number(item.price),
+    purchase_date: item.date || null,
+    product_url: item.url || null,
+    memo: item.memo || null
+  };
+}
+function fromDb(row) {
+  return {
+    id: row.id,
+    name: row.name || '',
+    photo: row.photo_url || '',
+    category: row.category || 'その他',
+    status: row.status === 'owned' ? 'owned' : 'wish',
+    price: row.price == null ? '' : String(row.price),
+    date: row.purchase_date || '',
+    url: row.product_url || '',
+    memo: row.memo || ''
+  };
+}
+async function loadCloud() {
+  if (!currentUser) return;
+  const userId = currentUser.id;
+  setSyncMessage('Supabaseから読み込み中…');
+  const { data: rows, error } = await supabaseClient
     .from('items')
-    .select('*')
-    .eq('user_id',currentUser.id)
-    .order('created_at',{ascending:false});
-
-  if(error){
-    alert('読み込みエラー: '+error.message);
+    .select('id,user_id,name,photo_url,category,status,price,purchase_date,product_url,memo,created_at,updated_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+  if (error) {
+    setSyncMessage('読み込みエラー: ' + error.message);
     throw error;
   }
-
-  data=(rows||[]).map(fromDb);
+  if (!currentUser || currentUser.id !== userId) return;
+  data = (rows || []).map(fromDb);
   render();
-  localStorage.setItem('applePieItems',JSON.stringify(data));
+  setSyncMessage(`Supabaseと同期済み · ${data.length}件`);
+  console.log('[apple pie] Supabase rows:', rows?.length ?? 0, 'user:', userId);
+}
+async function syncSession(session) {
+  const user = session?.user;
+  if (!user) {
+    if (currentUser || activeUserId) showSignedOut();
+    return;
+  }
+  if (activeUserId === user.id || loadingUserId === user.id) {
+    currentUser = user;
+    consumeSharedUrl();
+    return;
+  }
+  loadingUserId = user.id;
+  activeUserId = user.id;
+  showSignedIn(user);
+  try {
+    await loadCloud();
+    consumeSharedUrl();
+  } catch (error) {
+    setSyncMessage('データを読み込めなかった: ' + error.message);
+    setAuthMessage('データの読み込みに失敗したよ。通信状態を確認してね。');
+  } finally {
+    if (loadingUserId === user.id) loadingUserId = null;
+  }
+}
 
-  console.log('読み込み件数:',data.length);
+async function fetchProductPreview(url) {
+  const status = $('productInfoStatus');
+  if (status) status.textContent = '商品情報を読み込み中…';
+  try {
+    const { data: preview, error } = await supabaseClient.functions.invoke('product-metadata', { body: { url } });
+    if (error) throw error;
+    if (!preview || preview.error) throw new Error(preview?.error || '商品情報を取得できなかったよ');
+    let host = '';
+    try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (_) {}
+    const currentName = $('name').value.trim();
+    if (preview.name && (!currentName || currentName === host)) $('name').value = preview.name;
+    if (preview.image && !$('photo').value.trim()) $('photo').value = preview.image;
+    if (preview.price !== null && preview.price !== undefined && !$('price').value.trim()) $('price').value = String(preview.price);
+    const found = [preview.name ? '商品名' : '', preview.image ? '画像' : '', preview.price !== null && preview.price !== undefined ? '価格' : ''].filter(Boolean);
+    if (status) status.textContent = found.length ? '自動取得できた項目：' + found.join('・') + '。内容を確認して保存してね。' : '商品情報を読み取れなかったよ。手入力してね。';
+  } catch (error) {
+    if (status) status.textContent = '自動取得できなかったよ。商品名・画像・価格は手入力できるよ。';
+    console.info('[apple pie] product metadata:', error.message);
+  }
 }
-async function maybeImportLocal(){const marker='applePieMigrated_'+currentUser.id;if(localStorage.getItem(marker))return;const backup=localBackup();if(!backup.length){localStorage.setItem(marker,'1');return;}const {count,error}=await supabaseClient.from('items').select('id',{count:'exact',head:true});if(error)throw error;const message=count===0?`この端末に保存されている${backup.length}件のアイテムを、今のアカウントに取り込む？
-元の端末内データは消さずに残すよ。`:`クラウドには既に${count}件あるよ。この端末の${backup.length}件も追加する？
-同じアイテムが重複する可能性があるよ。`;if(confirm(message)){const rows=backup.map(toDb);const {error:insertError}=await supabaseClient.from('items').insert(rows);if(insertError)throw insertError;alert('アイテムをクラウドに取り込んだよ');}localStorage.setItem(marker,'1');}
-async function fetchProductPreview(url){
- const status=$('productInfoStatus');if(status)status.textContent='商品情報を読み込み中…';
- try{
-  const {data:preview,error}=await supabaseClient.functions.invoke('product-metadata',{body:{url}});
-  if(error)throw error;
-  if(!preview||preview.error)throw new Error(preview?.error||'商品情報を取得できなかったよ');
-  const currentName=$('name').value.trim();let host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(_){}
-  if(preview.name&&(!currentName||currentName===host))$('name').value=preview.name;
-  if(preview.image&&!$('photo').value.trim())$('photo').value=preview.image;
-  if(preview.price!==null&&preview.price!==undefined&&!$('price').value.trim())$('price').value=String(preview.price);
-  const found=[preview.name?'商品名':'',preview.image?'画像':'',preview.price!==null&&preview.price!==undefined?'価格':''].filter(Boolean);
-  if(status)status.textContent=found.length?'自動取得できた項目：'+found.join('・')+'。内容を確認して保存してね。':'商品情報を読み取れなかったよ。手入力してね。';
- }catch(e){if(status)status.textContent='自動取得できなかったよ。商品名・画像・価格は手入力できるよ。';console.info('Product preview:',e.message)}
+function openEditor(item) {
+  $('itemForm').reset();
+  $('editId').value = item?.id || '';
+  $('modalTitle').textContent = item ? 'Edit item' : 'Add a little thing';
+  $('deleteBtn').hidden = !item;
+  if (item) {
+    for (const key of ['name','photo','category','status','price','date','url','memo']) $(key).value = item[key] ?? '';
+  } else {
+    $('status').value = tab;
+    $('category').value = '雑貨';
+  }
+  $('productInfoStatus').textContent = '商品リンクを共有すると、商品名・画像・価格を自動取得できる場合があるよ。';
+  $('editor').showModal();
 }
-function consumeSharedUrl(){if(!pendingSharedUrl||!currentUser)return;const url=pendingSharedUrl;pendingSharedUrl=null;if(!$('editor').open){openEditor();$('url').value=url;$('memo').value='共有メニューから追加';try{$('name').value=new URL(url).hostname.replace(/^www\./,'');}catch(_){$('name').value='共有した商品';}$('name').focus();fetchProductPreview(url);}}
-async function finishLogin(session){if(!session?.user)return;showSignedIn(session.user);try{await maybeImportLocal();await loadCloud();consumeSharedUrl();}catch(e){setAuthMessage('データの読み込みに失敗したよ: '+e.message)}}
-async function signIn(){if(busy)return;busy=true;setAuthMessage('ログイン中…');try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)throw error;await finishLogin(data.session);setAuthMessage('ログインできたよ');}catch(e){setAuthMessage(e.message);}finally{busy=false;}}
-async function signUp(){if(busy)return;busy=true;setAuthMessage('登録中…');try{const {data,error}=await supabaseClient.auth.signUp({email:$('authEmail').value.trim(),password:$('authPassword').value,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){await finishLogin(data.session);setAuthMessage('アカウントを作成したよ');}else{setAuthMessage('確認メールを送ったよ。メール内のリンクを開いてから、ログインしてね。');}}catch(e){setAuthMessage(e.message);}finally{busy=false;}}
-async function resetPassword(){const email=$('authEmail').value.trim();if(!email){setAuthMessage('先にメールアドレスを入力してね');return;}try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;setAuthMessage('パスワード再設定のメールを送ったよ');}catch(e){setAuthMessage(e.message);}}
-$('signInBtn').onclick=signIn;$('signUpBtn').onclick=signUp;$('resetPasswordBtn').onclick=resetPassword;
-$('signOutBtn').onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error){alert(error.message);return;}showSignedOut();setAuthMessage('ログアウトしたよ');};
-supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser){setTimeout(()=>finishLogin(session),0);}else if(!session){showSignedOut();}});
-async function persist(){if(!currentUser)return;const snapshot=[...data];render();try{for(const x of snapshot){const row=toDb(x);if(typeof x.id==='string'&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(x.id)){const {error}=await supabaseClient.from('items').update(row).eq('id',x.id);if(error)throw error;}else{const {data:inserted,error}=await supabaseClient.from('items').insert(row).select().single();if(error)throw error;x.id=inserted.id;}}localStorage.setItem('applePieItems',JSON.stringify(data));render();}catch(e){alert('保存できなかったよ: '+e.message);await loadCloud().catch(err=>alert(err.message));}}
-function render(){
- $('wishCount').textContent=data.filter(x=>x.status==='wish').length;$('ownedCount').textContent=data.filter(x=>x.status==='owned').length;
- document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('listTitle').textContent=tab==='wish'?'Wish list':'My collection';
- $('filters').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${c}">${c}</button>`).join('');
- const q=$('search').value.toLowerCase();const shown=data.filter(x=>x.status===tab&&(category==='すべて'||x.category===category)&&(`${x.name} ${x.memo} ${x.category}`).toLowerCase().includes(q));
- $('itemCount').textContent=`${shown.length} items`;
- $('items').innerHTML=shown.length?shown.map(x=>`<article class="item"><div class="photo">${x.photo?`<img src="${esc(x.photo)}" alt="" onerror="this.remove()">`:'<span class="placeholder">✿</span>'}</div><div class="itembody"><div class="category">${esc(x.category||'その他')}</div><h3>${esc(x.name)}</h3><div class="price">${x.price?yen(x.price):'価格未登録'}</div><div class="itemfoot"><button class="tiny" data-edit="${x.id}">編集</button><button class="tiny" data-toggle="${x.id}">${tab==='wish'?'✓ 所有済み':'♡ 欲しい'}</button></div></div></article>`).join(''):'<div class="empty"><b>まだ何もないみたい。</b>気になるものを、ひとつ登録してみる？</div>';
+function consumeSharedUrl() {
+  if (!pendingSharedUrl || !currentUser || $('editor').open) return;
+  const url = pendingSharedUrl;
+  pendingSharedUrl = null;
+  openEditor();
+  $('url').value = url;
+  $('memo').value = '共有メニューから追加';
+  try { $('name').value = new URL(url).hostname.replace(/^www\./, ''); }
+  catch (_) { $('name').value = '共有した商品'; }
+  fetchProductPreview(url);
 }
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function yen(n){return '¥'+Number(n).toLocaleString('ja-JP')}
-function openEditor(x){$('itemForm').reset();$('editId').value=x?.id||'';$('modalTitle').textContent=x?'Edit item':'Add a little thing';$('deleteBtn').hidden=!x;if(x){for(const k of ['name','photo','category','status','price','date','url','memo'])$(k).value=x[k]??''}else $('status').value=tab;$('editor').showModal();}
-function setTab(t){tab=t;category='すべて';render()}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-$('navAdd').onclick=$('addBtn').onclick=()=>openEditor();$('closeModal').onclick=()=>$('editor').close();
-$('deleteBtn').onclick=async()=>{const id=$('editId').value;if(!id)return;const x=data.find(v=>v.id===id);if(!confirm(`「${x?.name||'このアイテム'}」を削除する？`))return;try{const {error}=await supabaseClient.from('items').delete().eq('id',id);if(error)throw error;data=data.filter(v=>v.id!==id);$('editor').close();localStorage.setItem('applePieItems',JSON.stringify(data));render();}catch(e){alert('削除できなかったよ: '+e.message)}};
-$('search').oninput=render;$('filters').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){category=b.dataset.cat;render()}};
-$('items').onclick=async e=>{const edit=e.target.closest('[data-edit]'),toggle=e.target.closest('[data-toggle]');if(edit){openEditor(data.find(x=>x.id===edit.dataset.edit));return;}if(toggle){const x=data.find(x=>x.id===toggle.dataset.toggle);x.status=x.status==='wish'?'owned':'wish';if(x.status==='owned'&&!x.date)x.date=new Date().toISOString().slice(0,10);await persist();}};
-$('itemForm').onsubmit=async e=>{e.preventDefault();const id=$('editId').value;const x={id:id||'',name:$('name').value.trim(),photo:$('photo').value.trim(),category:$('category').value,status:$('status').value,price:$('price').value,date:$('date').value,url:$('url').value.trim(),memo:$('memo').value.trim()};try{if(id){const {error}=await supabaseClient.from('items').update(toDb(x)).eq('id',id);if(error)throw error;data=data.map(v=>v.id===id?x:v);}else{const {data:inserted,error}=await supabaseClient.from('items').insert(toDb(x)).select().single();if(error)throw error;x.id=inserted.id;data.unshift(x);} $('editor').close();localStorage.setItem('applePieItems',JSON.stringify(data));render();}catch(err){alert('保存できなかったよ: '+err.message)}};
+function captureSharedUrl() {
+  const params = new URLSearchParams(location.search);
+  const shared = params.get('share');
+  if (!shared) return;
+  try {
+    const sharedUrl = new URL(shared);
+    if (sharedUrl.protocol === 'http:' || sharedUrl.protocol === 'https:') {
+      pendingSharedUrl = sharedUrl.href;
+      history.replaceState({}, '', location.pathname);
+      consumeSharedUrl();
+    }
+  } catch (_) {}
+}
+
+async function signIn() {
+  if (busy) return;
+  busy = true;
+  setAuthMessage('ログイン中…');
+  try {
+    const { data: result, error } = await supabaseClient.auth.signInWithPassword({
+      email: $('authEmail').value.trim(), password: $('authPassword').value
+    });
+    if (error) throw error;
+    await syncSession(result.session);
+    setAuthMessage('ログインできたよ');
+  } catch (error) { setAuthMessage(error.message); }
+  finally { busy = false; }
+}
+async function signUp() {
+  if (busy) return;
+  busy = true;
+  setAuthMessage('登録中…');
+  try {
+    const { data: result, error } = await supabaseClient.auth.signUp({
+      email: $('authEmail').value.trim(),
+      password: $('authPassword').value,
+      options: { emailRedirectTo: location.origin + location.pathname }
+    });
+    if (error) throw error;
+    if (result.session) {
+      await syncSession(result.session);
+      setAuthMessage('アカウントを作成したよ');
+    } else {
+      setAuthMessage('確認メールを送ったよ。メール内のリンクを開いてからログインしてね。');
+    }
+  } catch (error) { setAuthMessage(error.message); }
+  finally { busy = false; }
+}
+async function resetPassword() {
+  const email = $('authEmail').value.trim();
+  if (!email) { setAuthMessage('先にメールアドレスを入力してね'); return; }
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) throw error;
+    setAuthMessage('パスワード再設定のメールを送ったよ');
+  } catch (error) { setAuthMessage(error.message); }
+}
+
+function render() {
+  $('wishCount').textContent = data.filter(item => item.status === 'wish').length;
+  $('ownedCount').textContent = data.filter(item => item.status === 'owned').length;
+  document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+  $('listTitle').textContent = tab === 'wish' ? 'Wish list' : 'My collection';
+  $('filters').innerHTML = cats.map(cat => `<button class="chip ${category === cat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>`).join('');
+  const query = $('search').value.trim().toLowerCase();
+  const shown = data.filter(item => item.status === tab && (category === 'すべて' || item.category === category) && (`${item.name} ${item.memo} ${item.category}`).toLowerCase().includes(query));
+  $('itemCount').textContent = `${shown.length} items`;
+  $('items').innerHTML = shown.length ? shown.map(item => `
+    <article class="item">
+      <div class="photo">${item.photo ? `<img src="${esc(item.photo)}" alt="" loading="lazy" onerror="this.remove()">` : '<span class="placeholder">✿</span>'}</div>
+      <div class="itembody"><div class="category">${esc(item.category || 'その他')}</div>
+      <h3>${esc(item.name)}</h3><div class="price">${item.price !== '' ? yen(item.price) : '価格未登録'}</div>
+      <div class="itemfoot"><button class="tiny" data-edit="${esc(item.id)}">編集</button><button class="tiny" data-toggle="${esc(item.id)}">${tab === 'wish' ? '✓ 所有済み' : '♡ 欲しい'}</button></div></div>
+    </article>`).join('') : '<div class="empty"><b>まだ何もないみたい。</b>気になるものを、ひとつ登録してみる？</div>';
+}
+function esc(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function yen(value) { return '¥' + Number(value).toLocaleString('ja-JP'); }
+function setTab(nextTab) { tab = nextTab; category = 'すべて'; render(); }
+
+async function saveItem(event) {
+  event.preventDefault();
+  if (!currentUser) { alert('先にログインしてね'); return; }
+  const id = $('editId').value;
+  const item = {
+    id: id || '', name: $('name').value.trim(), photo: $('photo').value.trim(),
+    category: $('category').value, status: $('status').value,
+    price: $('price').value, date: $('date').value, url: $('url').value.trim(), memo: $('memo').value.trim()
+  };
+  if (!item.name) return;
+  const saveButton = $('itemForm').querySelector('[type="submit"]');
+  saveButton.disabled = true;
+  saveButton.textContent = '保存中…';
+  try {
+    if (id) {
+      const { data: updated, error } = await supabaseClient.from('items')
+        .update(toDb(item)).eq('id', id).eq('user_id', currentUser.id).select('*').maybeSingle();
+      if (error) throw error;
+      if (!updated) throw new Error('更新対象が見つからなかったよ。再読み込みしてね。');
+    } else {
+      const { data: inserted, error } = await supabaseClient.from('items')
+        .insert(toDb(item)).select('*').single();
+      if (error) throw error;
+      item.id = inserted.id;
+    }
+    $('editor').close();
+    await loadCloud();
+  } catch (error) {
+    alert('保存できなかったよ: ' + error.message);
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = '保存する';
+  }
+}
+async function deleteItem() {
+  const id = $('editId').value;
+  if (!id || !currentUser) return;
+  const item = data.find(value => value.id === id);
+  if (!confirm(`「${item?.name || 'このアイテム'}」を削除する？`)) return;
+  try {
+    const { data: deleted, error } = await supabaseClient.from('items')
+      .delete().eq('id', id).eq('user_id', currentUser.id).select('id');
+    if (error) throw error;
+    if (!deleted || deleted.length === 0) throw new Error('削除対象が見つからなかったよ。再読み込みしてね。');
+    $('editor').close();
+    await loadCloud();
+  } catch (error) { alert('削除できなかったよ: ' + error.message); }
+}
+async function toggleOwned(id) {
+  if (!currentUser) return;
+  const item = data.find(value => value.id === id);
+  if (!item) return;
+  const nextStatus = item.status === 'wish' ? 'owned' : 'wishlist';
+  const update = { status: nextStatus };
+  if (nextStatus === 'owned' && !item.date) update.purchase_date = new Date().toISOString().slice(0, 10);
+  try {
+    const { error } = await supabaseClient.from('items').update(update)
+      .eq('id', id).eq('user_id', currentUser.id);
+    if (error) throw error;
+    await loadCloud();
+  } catch (error) { alert('変更できなかったよ: ' + error.message); }
+}
+
+$('signInBtn').addEventListener('click', signIn);
+$('signUpBtn').addEventListener('click', signUp);
+$('resetPasswordBtn').addEventListener('click', resetPassword);
+$('signOutBtn').addEventListener('click', async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) { alert(error.message); return; }
+  showSignedOut();
+  setAuthMessage('ログアウトしたよ');
+});
+$('navAdd').addEventListener('click', () => openEditor());
+$('addBtn').addEventListener('click', () => openEditor());
+$('closeModal').addEventListener('click', () => $('editor').close());
+$('deleteBtn').addEventListener('click', deleteItem);
+$('itemForm').addEventListener('submit', saveItem);
+$('search').addEventListener('input', render);
+$('filters').addEventListener('click', event => {
+  const button = event.target.closest('[data-cat]');
+  if (button) { category = button.dataset.cat; render(); }
+});
+document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => setTab(button.dataset.tab)));
+$('items').addEventListener('click', event => {
+  const editButton = event.target.closest('[data-edit]');
+  const toggleButton = event.target.closest('[data-toggle]');
+  if (editButton) openEditor(data.find(item => item.id === editButton.dataset.edit));
+  if (toggleButton) toggleOwned(toggleButton.dataset.toggle);
+});
+
+// 認証イベントは一元管理。Safariとホーム画面版は同じクラウドデータを読み込む。
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  Promise.resolve().then(() => syncSession(session));
+});
+(async () => {
+  captureSharedUrl();
+  const { data: result, error } = await supabaseClient.auth.getSession();
+  if (error) { setAuthMessage(error.message); return; }
+  await syncSession(result.session);
+})();
+window.addEventListener('pageshow', () => {
+  captureSharedUrl();
+  consumeSharedUrl();
+});
+window.addEventListener('focus', () => {
+  captureSharedUrl();
+  consumeSharedUrl();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    captureSharedUrl();
+    consumeSharedUrl();
+    if (currentUser) loadCloud().catch(error => setSyncMessage('同期エラー: ' + error.message));
+  }
+});
 render();
-// 共有シートから渡された商品URLを受け取る。PWAが起動済みの場合も再確認する。
-function captureSharedUrl(){const params=new URLSearchParams(location.search);const shared=params.get('share');if(!shared)return;try{const sharedUrl=new URL(shared);if(sharedUrl.protocol==='http:'||sharedUrl.protocol==='https:'){pendingSharedUrl=sharedUrl.href;history.replaceState({},'',location.pathname);consumeSharedUrl();}}catch(_){}}
-captureSharedUrl();
-window.addEventListener('pageshow',()=>{captureSharedUrl();if(currentUser)consumeSharedUrl();});
-window.addEventListener('focus',()=>{captureSharedUrl();if(currentUser)consumeSharedUrl();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){captureSharedUrl();if(currentUser){consumeSharedUrl();loadCloud().catch(()=>{});}}});
-(async()=>{const {data:{session},error}=await supabaseClient.auth.getSession();if(error){setAuthMessage(error.message);return;}if(session)await finishLogin(session);})();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body></html>
